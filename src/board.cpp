@@ -1798,6 +1798,7 @@ bool Board::see(const Move& move, eval_t threshold) const
 
 // Checks if the selected turn has an easy capture
 // That is, a capture where a piece can capture another piece of a larger value
+// It does not consider checks, so it may return true even if the capture would leave the king in check.
 bool Board::hasEasyCapture(Color turn) const
 {
     bitboard_t pawnAttacks = getPawnAttacks(m_bbTypedPieces[Piece::PAWN][turn], turn);
@@ -1815,7 +1816,7 @@ bool Board::hasEasyCapture(Color turn) const
         knightAttacks |= getKnightMoves(popLS1B(&tmpKnights));
     }
 
-    bitboard_t tmpBishops = m_bbTypedPieces[Piece::BISHOP][turn^1];
+    bitboard_t tmpBishops = m_bbTypedPieces[Piece::BISHOP][turn];
     bitboard_t bishopAttacks = 0LL;
     while (tmpBishops)
     {
@@ -1828,7 +1829,7 @@ bool Board::hasEasyCapture(Color turn) const
         return true;
     }
 
-    bitboard_t tmpRooks = m_bbTypedPieces[Piece::ROOK][turn^1];
+    bitboard_t tmpRooks = m_bbTypedPieces[Piece::ROOK][turn];
     bitboard_t rookAttacks = 0LL;
     while (tmpRooks)
     {
