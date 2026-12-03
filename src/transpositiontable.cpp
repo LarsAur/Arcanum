@@ -127,20 +127,16 @@ std::optional<TTEntry> TranspositionTable::get(hash_t hash, uint8_t plyFromRoot)
         return {};
     }
 
-    TTCluster* clusterPtr = static_cast<TTCluster*>(__builtin_assume_aligned(m_table + m_getClusterIndex(hash), CACHE_LINE_SIZE));
-    TTCluster cluster = *clusterPtr;
+    TTCluster* cluster = static_cast<TTCluster*>(__builtin_assume_aligned(m_table + m_getClusterIndex(hash), CACHE_LINE_SIZE));
 
     m_stats.lookups++;
 
     for(size_t i = 0; i < NumClusterEntries; i++)
     {
-        TTEntry entry = cluster.entries[i];
+        TTEntry entry = cluster->entries[i];
 
         if(entry.isValid() && entry.getHash() == (hash & TTEntry::HashMask))
         {
-            // Update the generation of the entry to the current generation
-            cluster.entries[i].generation = m_generation;
-
             TTEntry retEntry = entry;
             // Adjust the mate score based on plyFromRoot to make the score represent the mate distance from the root position
             // Note: This is also done for raw eval as it could be a TB mate score
@@ -244,7 +240,7 @@ TTStats TranspositionTable::getStats()
 
 void TranspositionTable::logStats()
 {
-    uint64_t entriesInTable = m_stats.entriesAdded - m_stats.replacements - m_stats.blockedReplacements - m_stats.updates - m_stats.blockedUpdates;
+    uint64_t entriesInTable = m_stats.entriesAdded - m_stats.replacements - m_stats.updates - m_stats.blockedUpdates;
     uint64_t lookupHits = m_stats.lookups - m_stats.lookupMisses;
 
     std::stringstream ss;
@@ -254,7 +250,6 @@ void TranspositionTable::logStats()
     ss << "\nEntries Added:        " << m_stats.entriesAdded;
     ss << "\nEntries In Table:     " << entriesInTable;
     ss << "\nReplaced Entries:     " << m_stats.replacements;
-    ss << "\nBlocked Replacements: " << m_stats.blockedReplacements;
     ss << "\nUpdated Entries:      " << m_stats.updates;
     ss << "\nBlocked Updates:      " << m_stats.blockedUpdates;
     ss << "\nLookups:              " << m_stats.lookups;
@@ -274,6 +269,6 @@ void TranspositionTable::logStats()
 
 uint32_t TranspositionTable::permills()
 {
-    uint64_t entriesInTable = m_stats.entriesAdded - m_stats.replacements - m_stats.blockedReplacements - m_stats.updates - m_stats.blockedUpdates;
+    uint64_t entriesInTable = m_stats.entriesAdded - m_stats.replacements - m_stats.updates - m_stats.blockedUpdates;
     return m_stats.maxEntries > 0 ? (1000 * entriesInTable / m_stats.maxEntries) : 1000;
 }
