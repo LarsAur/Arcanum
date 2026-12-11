@@ -14,26 +14,26 @@ ContinuationHistory::~ContinuationHistory()
     delete[] m_scores;
 }
 
-inline uint32_t ContinuationHistory::m_getIndex(Color turn, Piece prevPiece, square_t prevTo, Piece movePiece, square_t moveTo)
+inline uint32_t ContinuationHistory::m_getIndex(Color prevColor, Piece prevPiece, square_t prevTo, Color color, Piece movePiece, square_t moveTo)
 {
-    return turn + 2 * (prevPiece + 6 * (prevTo + 64 * (movePiece + 6 * moveTo)));
+    return prevColor + 2 * (prevPiece + 6 * (prevTo + 64 * (color + 2 * (movePiece + 6 * moveTo))));
 }
 
-void ContinuationHistory::m_addBonus(const Move& move, const Move& prevMove, Color turn, int32_t bonus)
+void ContinuationHistory::m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int32_t bonus)
 {
     // Filter prev null moves as they do not have a moved piece or destination square
     if(prevMove.isNull()) return;
 
-    uint32_t index = m_getIndex(turn, prevMove.movedPiece(), prevMove.to, move.movedPiece(), move.to);
+    uint32_t index = m_getIndex(prevColor, prevMove.movedPiece(), prevMove.to, color, move.movedPiece(), move.to);
     m_scores[index] += bonus - (m_scores[index] * std::abs(bonus) / 16384);
 }
 
-int32_t ContinuationHistory::m_getScore(const Move& move, const Move& prevMove, Color turn)
+int32_t ContinuationHistory::m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move)
 {
     // Filter prev null moves as they do not have a moved piece or destination square
     if(prevMove.isNull()) return 0;
 
-    uint32_t index = m_getIndex(turn, prevMove.movedPiece(), prevMove.to, move.movedPiece(), move.to);
+    uint32_t index = m_getIndex(prevColor, prevMove.movedPiece(), prevMove.to, color, move.movedPiece(), move.to);
     return m_scores[index];
 }
 
@@ -50,11 +50,13 @@ void ContinuationHistory::update(const Move* moveStack, uint8_t plyFromRoot, con
     {
         switch(plyFromRoot)
         {
-            default: m_addBonus(quiets[i], moveStack[plyFromRoot - 3], turn, -bonus);
+            default: m_addBonus(turn, moveStack[plyFromRoot - 4], turn, quiets[i], -bonus);
                 [[fallthrough]];
-            case 2: m_addBonus(quiets[i], moveStack[plyFromRoot - 2], turn, -bonus);
+            case 3:
                 [[fallthrough]];
-            case 1: m_addBonus(quiets[i], moveStack[plyFromRoot - 1], turn, -bonus);
+            case 2: m_addBonus(turn, moveStack[plyFromRoot - 2], turn, quiets[i], -bonus);
+                [[fallthrough]];
+            case 1: m_addBonus(Color(turn^1), moveStack[plyFromRoot - 1], turn, quiets[i], -bonus);
                 [[fallthrough]];
             case 0: break;
         }
@@ -62,11 +64,13 @@ void ContinuationHistory::update(const Move* moveStack, uint8_t plyFromRoot, con
 
     switch(plyFromRoot)
     {
-        default: m_addBonus(move, moveStack[plyFromRoot - 3], turn, bonus);
+        default: m_addBonus(turn, moveStack[plyFromRoot - 4], turn, move, bonus);
             [[fallthrough]];
-        case 2: m_addBonus(move, moveStack[plyFromRoot - 2], turn, bonus);
+        case 3:
             [[fallthrough]];
-        case 1: m_addBonus(move, moveStack[plyFromRoot - 1], turn, bonus);
+        case 2: m_addBonus(turn, moveStack[plyFromRoot - 2], turn, move, bonus);
+            [[fallthrough]];
+        case 1: m_addBonus(Color(turn^1), moveStack[plyFromRoot - 1], turn, move, bonus);
             [[fallthrough]];
         case 0: break;
     }
@@ -78,11 +82,13 @@ int32_t ContinuationHistory::get(const Move* moveStack, uint8_t plyFromRoot, con
 
     switch(plyFromRoot)
     {
-        default: score += m_getScore(move, moveStack[plyFromRoot - 3], turn);
+        default: score += m_getScore(turn, moveStack[plyFromRoot - 4], turn, move);
             [[fallthrough]];
-        case 2: score += m_getScore(move, moveStack[plyFromRoot - 2], turn);
+        case 3:
             [[fallthrough]];
-        case 1: score += m_getScore(move, moveStack[plyFromRoot - 1], turn);
+        case 2: score += m_getScore(turn, moveStack[plyFromRoot - 2], turn, move);
+            [[fallthrough]];
+        case 1: score += m_getScore(Color(turn^1), moveStack[plyFromRoot - 1], turn, move);
             [[fallthrough]];
         case 0: break;
     }

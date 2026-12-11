@@ -8,12 +8,12 @@ namespace Arcanum
     class ContinuationHistory
     {
         private:
-            static constexpr uint32_t TableSize = 2*6*64*6*64;
-            // [turn][prevPiece][prevTo][movePiece][moveTo]
+            static constexpr uint32_t TableSize = 2*6*64*2*6*64;
+            // [prevColor][prevPiece][prevTo][color][movePiece][moveTo]
             int32_t* m_scores;
-            uint32_t m_getIndex(Color turn, Piece prevPiece, square_t prevTo, Piece movePiece, square_t moveTo);
-            void m_addBonus(const Move& move, const Move& prevMove, Color turn, int32_t bonus);
-            int32_t m_getScore(const Move& move, const Move& prevMove, Color turn);
+            uint32_t m_getIndex(Color prevColor, Piece prevPiece, square_t prevTo, Color color, Piece movePiece, square_t moveTo);
+            void m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int32_t bonus);
+            int32_t m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move);
             int32_t m_getBonus(uint8_t depth);
         public:
             ContinuationHistory();
