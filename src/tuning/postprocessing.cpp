@@ -287,9 +287,9 @@ void PostProcessing::deduplicate(const DeduplicateParameters& params)
             Move move = loader.getMove();
             eval_t score = loader.getScore();
 
-            // Calculate the hash as it is not pre-calulated by the DataLoader
-            hash_t hash, pawnHash, materialHash;
-            Zobrist::getHashes(*board, hash, pawnHash, materialHash);
+            // Calculate the hash as it is not pre-calculated by the DataLoader
+            Zobrist::initializeHashes(*board);
+            hash_t hash = board->getHash();
 
             // Check if the position does not belongs to the current bucket
             uint64_t bucket = hash % params.buckets;

@@ -16,8 +16,8 @@ namespace Arcanum
             static void m_addAllPieces(hash_t &hash, hash_t &materialHash, bitboard_t bitboard, uint8_t pieceType, Color pieceColor);
         public:
             static void init();
-            static void getHashes(const Board &board, hash_t &hash, hash_t &pawnHash, hash_t &materialHash);
-            static void getUpdatedHashes(const Board &board, Move move, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights, hash_t &hash, hash_t &pawnHash, hash_t &materialHash);
-            static void updateHashesAfterNullMove(hash_t& hash, hash_t& pawnHash, square_t oldEnPassantSquare);
+            static void initializeHashes(Board &board);
+            static void updateHashes(Board &board, Move move, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights);
+            static void updateHashesAfterNullMove(Board& board, square_t oldEnPassantSquare);
     };
 }

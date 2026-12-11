@@ -19,8 +19,11 @@ static void playAllMovesAndCheckZobrist(Board& board, uint32_t depth, bool* fail
         Board newBoard = Board(board);
         newBoard.performMove(legalMoves[i]);
 
-        hash_t hash, pawnHash, materialHash;
-        Zobrist::getHashes(newBoard, hash, pawnHash, materialHash);
+        hash_t hash = newBoard.getHash();
+        hash_t pawnHash = newBoard.getPawnHash();
+        hash_t materialHash = newBoard.getMaterialHash();
+
+        Zobrist::initializeHashes(newBoard);
 
         if(hash != newBoard.getHash())
         {

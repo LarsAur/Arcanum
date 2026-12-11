@@ -409,7 +409,7 @@ bool FEN::setFEN(Board& board, const std::string& fen, bool strict)
         board.m_bbEnPassantTarget = 0LL;
     }
 
-    Zobrist::getHashes(board, board.m_hash, board.m_pawnHash, board.m_materialHash);
+    Zobrist::initializeHashes(board);
 
     return success;
 }
