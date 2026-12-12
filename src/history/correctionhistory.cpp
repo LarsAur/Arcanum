@@ -6,8 +6,10 @@ using namespace Arcanum;
 CorrectionHistory::CorrectionHistory()
 {
     m_pawnCorrections = new int16_t[PawnTableSize];
+    m_materialCorrections = new int16_t[MaterialTableSize];
 
     ASSERT_OR_EXIT(m_pawnCorrections != nullptr, "Failed to allocate memory for CorrectionHistory pawn table")
+    ASSERT_OR_EXIT(m_materialCorrections != nullptr, "Failed to allocate memory for CorrectionHistory material table")
 
     clear();
 }
@@ -15,6 +17,7 @@ CorrectionHistory::CorrectionHistory()
 CorrectionHistory::~CorrectionHistory()
 {
     delete[] m_pawnCorrections;
+    delete[] m_materialCorrections;
 }
 
 uint32_t CorrectionHistory::m_getPawnIndex(hash_t pawnHash, Color turn) const
@@ -23,22 +26,36 @@ uint32_t CorrectionHistory::m_getPawnIndex(hash_t pawnHash, Color turn) const
     return static_cast<uint32_t>((pawnHash & HashMask) + turn);
 }
 
+uint32_t CorrectionHistory::m_getMaterialIndex(hash_t materialHash, Color turn) const
+{
+    constexpr hash_t HashMask = (MaterialTableSize / 2) - 1;
+    return static_cast<uint32_t>((materialHash & HashMask) + turn);
+}
 
 void CorrectionHistory::update(const Board& board, eval_t bestScore, eval_t staticEval, uint8_t depth)
 {
-    // Pawn correction
-    uint32_t index = m_getPawnIndex(board.getPawnHash(), board.getTurn());
     int32_t correction = (bestScore - staticEval);
     eval_t bonus = std::clamp(correction * depth / 8, -CorrectionLimit, CorrectionLimit);
-    m_pawnCorrections[index] += bonus - m_pawnCorrections[index] * abs(bonus) / CorrectionLimit;
+
+    // Pawn correction
+    uint32_t pawnIndex = m_getPawnIndex(board.getPawnHash(), board.getTurn());
+    m_pawnCorrections[pawnIndex] += bonus - m_pawnCorrections[pawnIndex] * abs(bonus) / CorrectionLimit;
+
+    // Material correction
+    uint32_t materialIndex = m_getMaterialIndex(board.getMaterialHash(), board.getTurn());
+    m_materialCorrections[materialIndex] += bonus - m_materialCorrections[materialIndex] * abs(bonus) / CorrectionLimit;
 }
 
 eval_t CorrectionHistory::get(const Board& board) const
 {
     eval_t correction = 0;
     // Pawn correction
-    uint32_t index = m_getPawnIndex(board.getPawnHash(), board.getTurn());
-    correction += static_cast<eval_t>(m_pawnCorrections[index] / 256);
+    uint32_t pawnIndex = m_getPawnIndex(board.getPawnHash(), board.getTurn());
+    correction += static_cast<eval_t>(m_pawnCorrections[pawnIndex] / 256);
+
+    // Material correction
+    uint32_t materialIndex = m_getMaterialIndex(board.getMaterialHash(), board.getTurn());
+    correction += static_cast<eval_t>(m_materialCorrections[materialIndex] / 256);
 
     return correction;
 }
@@ -48,5 +65,10 @@ void CorrectionHistory::clear()
     for(size_t i = 0; i < PawnTableSize; i++)
     {
         m_pawnCorrections[i] = 0;
+    }
+
+    for(size_t i = 0; i < MaterialTableSize; i++)
+    {
+        m_materialCorrections[i] = 0;
     }
 }
