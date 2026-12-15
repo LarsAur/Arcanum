@@ -35,7 +35,7 @@ uint32_t CorrectionHistory::m_getMaterialIndex(hash_t materialHash, Color turn) 
 void CorrectionHistory::update(const Board& board, eval_t bestScore, eval_t staticEval, uint8_t depth)
 {
     int32_t correction = (bestScore - staticEval);
-    eval_t bonus = std::clamp(correction * depth / 8, -CorrectionLimit, CorrectionLimit);
+    eval_t bonus = std::clamp(correction * depth * 4, -BonusLimit, BonusLimit);
 
     // Pawn correction
     uint32_t pawnIndex = m_getPawnIndex(board.getPawnHash(), board.getTurn());
@@ -48,16 +48,16 @@ void CorrectionHistory::update(const Board& board, eval_t bestScore, eval_t stat
 
 eval_t CorrectionHistory::get(const Board& board) const
 {
-    eval_t correction = 0;
+    int32_t correction = 0;
     // Pawn correction
     uint32_t pawnIndex = m_getPawnIndex(board.getPawnHash(), board.getTurn());
-    correction += static_cast<eval_t>(m_pawnCorrections[pawnIndex] / 256);
+    correction += static_cast<int32_t>(m_pawnCorrections[pawnIndex]);
 
     // Material correction
     uint32_t materialIndex = m_getMaterialIndex(board.getMaterialHash(), board.getTurn());
-    correction += static_cast<eval_t>(m_materialCorrections[materialIndex] / 256);
+    correction += static_cast<int32_t>(m_materialCorrections[materialIndex]);
 
-    return correction;
+    return static_cast<eval_t>(correction / 256);
 }
 
 void CorrectionHistory::clear()
