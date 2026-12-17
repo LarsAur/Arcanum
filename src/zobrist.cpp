@@ -59,35 +59,38 @@ void Zobrist::initializeHashes(Board &board)
     board.m_hash = 0LL;
     board.m_pawnHash = 0LL;
     board.m_materialHash = 0LL;
+    board.m_nonPawnHash[Color::WHITE] = 0LL;
+    board.m_nonPawnHash[Color::BLACK] = 0LL;
 
     // Pawns
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::PAWN][Color::WHITE], Piece::PAWN, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::PAWN][Color::BLACK], Piece::PAWN, Color::BLACK);
-    board.m_pawnHash = board.m_hash;
+    m_addAllPieces(board.m_pawnHash, board.m_materialHash, board.m_bbTypedPieces[Piece::PAWN][Color::WHITE], Piece::PAWN, Color::WHITE);
+    m_addAllPieces(board.m_pawnHash, board.m_materialHash, board.m_bbTypedPieces[Piece::PAWN][Color::BLACK], Piece::PAWN, Color::BLACK);
     // Rooks
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::ROOK][Color::WHITE], Piece::ROOK, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::ROOK][Color::BLACK], Piece::ROOK, Color::BLACK);
+    m_addAllPieces(board.m_nonPawnHash[Color::WHITE], board.m_materialHash, board.m_bbTypedPieces[Piece::ROOK][Color::WHITE], Piece::ROOK, Color::WHITE);
+    m_addAllPieces(board.m_nonPawnHash[Color::BLACK], board.m_materialHash, board.m_bbTypedPieces[Piece::ROOK][Color::BLACK], Piece::ROOK, Color::BLACK);
     // Knights
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::KNIGHT][Color::WHITE], Piece::KNIGHT, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::KNIGHT][Color::BLACK], Piece::KNIGHT, Color::BLACK);
+    m_addAllPieces(board.m_nonPawnHash[Color::WHITE], board.m_materialHash, board.m_bbTypedPieces[Piece::KNIGHT][Color::WHITE], Piece::KNIGHT, Color::WHITE);
+    m_addAllPieces(board.m_nonPawnHash[Color::BLACK], board.m_materialHash, board.m_bbTypedPieces[Piece::KNIGHT][Color::BLACK], Piece::KNIGHT, Color::BLACK);
     // Bishops
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::BISHOP][Color::WHITE], Piece::BISHOP, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::BISHOP][Color::BLACK], Piece::BISHOP, Color::BLACK);
+    m_addAllPieces(board.m_nonPawnHash[Color::WHITE], board.m_materialHash, board.m_bbTypedPieces[Piece::BISHOP][Color::WHITE], Piece::BISHOP, Color::WHITE);
+    m_addAllPieces(board.m_nonPawnHash[Color::BLACK], board.m_materialHash, board.m_bbTypedPieces[Piece::BISHOP][Color::BLACK], Piece::BISHOP, Color::BLACK);
     // Queens
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::QUEEN][Color::WHITE], Piece::QUEEN, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::QUEEN][Color::BLACK], Piece::QUEEN, Color::BLACK);
+    m_addAllPieces(board.m_nonPawnHash[Color::WHITE], board.m_materialHash, board.m_bbTypedPieces[Piece::QUEEN][Color::WHITE], Piece::QUEEN, Color::WHITE);
+    m_addAllPieces(board.m_nonPawnHash[Color::BLACK], board.m_materialHash, board.m_bbTypedPieces[Piece::QUEEN][Color::BLACK], Piece::QUEEN, Color::BLACK);
     // Kings
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::KING][Color::WHITE], Piece::KING, Color::WHITE);
-    m_addAllPieces(board.m_hash, board.m_materialHash, board.m_bbTypedPieces[Piece::KING][Color::BLACK], Piece::KING, Color::BLACK);
+    m_addAllPieces(board.m_nonPawnHash[Color::WHITE], board.m_materialHash, board.m_bbTypedPieces[Piece::KING][Color::WHITE], Piece::KING, Color::WHITE);
+    m_addAllPieces(board.m_nonPawnHash[Color::BLACK], board.m_materialHash, board.m_bbTypedPieces[Piece::KING][Color::BLACK], Piece::KING, Color::BLACK);
 
     if(board.m_turn == BLACK)
     {
         board.m_hash ^= m_blackToMove;
     }
 
-    board.m_hash     ^= m_castleRights[board.m_castleRights];
-    board.m_hash     ^= m_enPassantTable[board.m_enPassantSquare];
     board.m_pawnHash ^= m_enPassantTable[board.m_enPassantSquare];
+    board.m_hash     ^= board.m_nonPawnHash[Color::WHITE];
+    board.m_hash     ^= board.m_nonPawnHash[Color::BLACK];
+    board.m_hash     ^= board.m_pawnHash;
+    board.m_hash     ^= m_castleRights[board.m_castleRights];
 }
 
 void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights)
@@ -100,6 +103,7 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
         uint8_t promoteCount = CNTSBITS(board.m_bbTypedPieces[promoteType][board.m_turn]) - 1;
         board.m_hash ^= m_tables[Piece::PAWN][board.m_turn][move.from] ^ m_tables[promoteType][board.m_turn][move.to];
         board.m_pawnHash ^= m_tables[Piece::PAWN][board.m_turn][move.from];
+        board.m_nonPawnHash[board.m_turn] ^= m_tables[promoteType][board.m_turn][move.to];
         board.m_materialHash ^= m_tables[promoteType][board.m_turn][promoteCount] ^ m_tables[Piece::PAWN][board.m_turn][pawnCount];
     }
     else
@@ -108,6 +112,7 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
         hash_t moveHash = m_tables[pieceIndex][board.m_turn][move.from] ^ m_tables[pieceIndex][board.m_turn][move.to];
         board.m_hash ^= moveHash;
         board.m_pawnHash ^= moveHash * (move.moveInfo & MoveInfoBit::PAWN_MOVE); // Multiplication works as MoveInfoBit::PAWN_MOVE == 1
+        board.m_nonPawnHash[board.m_turn] ^= moveHash * !(move.moveInfo & MoveInfoBit::PAWN_MOVE);
     }
 
     // Handle the moved rook when castling
@@ -116,7 +121,9 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
         const CastleIndex castleIndex = move.castleIndex();
         const square_t rookFrom = Move::CastleRookFrom[castleIndex];
         const square_t rookTo = Move::CastleRookTo[castleIndex];
-        board.m_hash ^= m_tables[Piece::ROOK][board.m_turn][rookTo] ^ m_tables[Piece::ROOK][board.m_turn][rookFrom];
+        hash_t rookHash = m_tables[Piece::ROOK][board.m_turn][rookTo] ^ m_tables[Piece::ROOK][board.m_turn][rookFrom];
+        board.m_nonPawnHash[board.m_turn] ^= rookHash;
+        board.m_hash ^= rookHash;
     }
 
     // XOR out the captured piece
@@ -145,6 +152,7 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
             uint8_t count = CNTSBITS(board.m_bbTypedPieces[capturedIndex][opponent]);
             board.m_hash ^= m_tables[capturedIndex][opponent][move.to];
             board.m_materialHash ^= m_tables[capturedIndex][opponent][count];
+            board.m_nonPawnHash[opponent] ^= m_tables[capturedIndex][opponent][move.to];
         }
     }
 
@@ -159,7 +167,11 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
     Board b(board);
     b.m_turn = Color(b.m_turn^1);
     Zobrist::initializeHashes(b);
-    if(b.m_hash != board.m_hash || b.m_pawnHash != board.m_pawnHash || b.m_materialHash != board.m_materialHash)
+    if(b.m_hash != board.m_hash
+    || b.m_pawnHash != board.m_pawnHash
+    || b.m_materialHash != board.m_materialHash
+    || b.m_nonPawnHash[Color::WHITE] != board.m_nonPawnHash[Color::WHITE]
+    || b.m_nonPawnHash[Color::BLACK] != board.m_nonPawnHash[Color::BLACK])
     {
         DEBUG(FEN::toString(board))
         DEBUG(move << " " << move.moveInfo)
@@ -169,6 +181,10 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
         ERROR("Pawn Hash: " << board.m_pawnHash << " != " << b.m_pawnHash << " (Correct)")
         if(board.m_materialHash != b.m_materialHash)
         ERROR("Material Hash: " << board.m_materialHash << " != " << b.m_materialHash << " (Correct)")
+        if(board.m_nonPawnHash[Color::WHITE] != b.m_nonPawnHash[Color::WHITE])
+        ERROR("Non-Pawn Hash White: " << board.m_nonPawnHash[Color::WHITE] << " != " << b.m_nonPawnHash[Color::WHITE] << " (Correct)")
+        if(board.m_nonPawnHash[Color::BLACK] != b.m_nonPawnHash[Color::BLACK])
+        ERROR("Non-Pawn Hash Black: " << board.m_nonPawnHash[Color::BLACK] << " != " << b.m_nonPawnHash[Color::BLACK] << " (Correct)")
         exit(EXIT_FAILURE);
     }
     #endif

@@ -47,6 +47,7 @@ namespace Arcanum
             hash_t m_hash;
             hash_t m_materialHash;
             hash_t m_pawnHash;
+            hash_t m_nonPawnHash[NUM_COLORS];
 
             enum MoveSet
             {
@@ -93,6 +94,7 @@ namespace Arcanum
             hash_t getHash() const;
             hash_t getPawnHash() const;
             hash_t getMaterialHash() const;
+            hash_t getNonPawnHash(Color color) const;
             uint16_t getFullMoves() const;
             uint16_t getHalfMoves() const;
             uint8_t getCastleRights() const;
