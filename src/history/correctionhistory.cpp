@@ -35,7 +35,7 @@ uint32_t CorrectionHistory::m_getPawnIndex(hash_t pawnHash, Color turn) const
 
 uint32_t CorrectionHistory::m_getMaterialIndex(hash_t materialHash, Color turn) const
 {
-    constexpr hash_t HashMask = (MaterialTableSize / 2) - 1;
+    constexpr hash_t HashMask = ((MaterialTableSize / 2) - 1) << 1;
     return static_cast<uint32_t>((materialHash & HashMask) + turn);
 }
 
