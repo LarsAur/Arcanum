@@ -620,9 +620,14 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
             uint8_t seDepth = (depth - 1) / 2;
             eval_t seScore = m_alphaBeta<false>(board, seBeta - 1, seBeta, seDepth, plyFromRoot, cutnode, totalExtensions, *move);
 
-            if(seScore < seBeta)
+            if(!isPv && (seScore < seBeta - 20) && (plyFromRoot < 2 * m_rootDepth))
             {
-                extension++;
+                extension = 2;
+                m_stats.doubleExtensions++;
+            }
+            else if(seScore < seBeta)
+            {
+                extension = 1;
                 m_stats.singularExtensions++;
             }
             else if(!isPv && seBeta >= beta && !Evaluator::isMateScore(seScore))
@@ -633,7 +638,8 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         }
 
         // Limit the number of extensions
-        if(totalExtensions > 32)
+        // Note: For depth Maxdepth-2, +2 extension is ok as the newDepth also subtracts 1
+        if((totalExtensions > 32) || (depth >= int32_t(MaxSearchDepth) - 1))
         {
             extension = 0;
         }
@@ -1118,6 +1124,7 @@ void Searcher::logStats()
     ss << "\nLate Pruned Moves:         " << m_stats.lmpPrunedMoves;
     ss << "\nHistory Pruned Moves:      " << m_stats.historyPrunedMoves;
     ss << "\nSingular Extensions:       " << m_stats.singularExtensions;
+    ss << "\nDouble Extensions:         " << m_stats.doubleExtensions;
     ss << "\nSingular Extensions Tests: " << m_stats.singularExtensionAttempts;
     ss << "\nSingular Extensions Cuts:  " << m_stats.singularExtensionCuts;
     ss << "\nProbCuts:                  " << m_stats.probCuts;

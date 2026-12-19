@@ -57,6 +57,7 @@ namespace Arcanum
         uint64_t lmpPrunedMoves;
         uint64_t historyPrunedMoves;
         uint64_t singularExtensions;
+        uint64_t doubleExtensions;
         uint64_t singularExtensionAttempts;
         uint32_t singularExtensionCuts;
         uint64_t probCuts;
@@ -89,6 +90,7 @@ namespace Arcanum
             lmpPrunedMoves(0),
             historyPrunedMoves(0),
             singularExtensions(0),
+            doubleExtensions(0),
             singularExtensionAttempts(0),
             singularExtensionCuts(0),
             probCuts(0),
