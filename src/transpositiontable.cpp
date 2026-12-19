@@ -127,7 +127,7 @@ std::optional<TTEntry> TranspositionTable::get(hash_t hash, uint8_t plyFromRoot)
         return {};
     }
 
-    TTCluster* cluster = static_cast<TTCluster*>(__builtin_assume_aligned(m_table + m_getClusterIndex(hash), CACHE_LINE_SIZE));
+    TTCluster* cluster = &m_table[m_getClusterIndex(hash)];
 
     m_stats.lookups++;
 
