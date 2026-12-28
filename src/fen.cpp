@@ -844,10 +844,7 @@ std::string FEN::getPGN(Board position, GameResult result, const std::vector<Mov
     std::string pgn;
 
     // Get the current data as a string
-    constexpr size_t DataTimeLength = 100;
-    char dateTime[DataTimeLength];
-    time_t now = std::time(nullptr);
-    strftime(dateTime, DataTimeLength, "%F", std::localtime(&now));
+    std::string dateTime = getCurrentDate();
 
     // Add required tags
     pgn += "[Event \"Arcanum GameRunner\"]\n";

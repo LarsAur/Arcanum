@@ -33,6 +33,9 @@
 // Get the current date/time. Format is YYYY-MM-DD_HH-mm-ss
 const std::string getCurrentDateTime();
 
+// Get the current date. Format is YYYY.MM.DD according to the PGN format
+const std::string getCurrentDate();
+
 // Gets the path to the folder which the executable is in
 std::string getWorkPath();
 

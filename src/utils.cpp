@@ -35,13 +35,23 @@ void logToFile(std::string str)
 }
 
 // Get the current date/time. Format is YYYY-MM-DD_HH-mm-ss
-const std::string getCurrentDateTime() {
-    time_t now = time(0);
-    struct tm tstruct;
-    char buf[100];
-    tstruct = *localtime(&now);
-    strftime(buf, sizeof(buf), "%Y-%m-%d_%H-%M-%S", &tstruct);
-    return buf;
+const std::string getCurrentDateTime()
+{
+    constexpr size_t BufferSize = 100;
+    char buffer[BufferSize];
+    time_t now = std::time(nullptr);
+    strftime(buffer, BufferSize, "%Y-%m-%d_%H-%M-%S", std::localtime(&now));
+    return buffer;
+}
+
+// Get the current date. Format is YYYY.MM.DD according to the PGN format
+const std::string getCurrentDate()
+{
+    constexpr size_t BufferSize = 100;
+    char buffer[BufferSize];
+    time_t now = std::time(nullptr);
+    strftime(buffer, BufferSize, "%Y.%m.%d", std::localtime(&now));
+    return buffer;
 }
 
 // Gets the path to the folder which the executable is in
