@@ -868,6 +868,7 @@ std::string FEN::getPGN(Board position, GameResult result, const std::vector<Mov
     case GameResult::WHITE_WIN: pgn += "1-0\"]\n"; break;
     case GameResult::BLACK_WIN: pgn += "0-1\"]\n"; break;
     case GameResult::DRAW: pgn += "1/2-1/2\"]\n"; break;
+    default: pgn+="*\"]\n"; break;
     }
     pgn += "[FEN \"" + position.fen() + "\"]\n";
     pgn += "[SetUp \"1\"]\n";
@@ -918,6 +919,15 @@ std::string FEN::getPGN(Board position, GameResult result, const std::vector<Mov
 
         // Perform move on board
         position.performMove(moves.at(i));
+    }
+
+    // Add the result at the end
+    switch (result)
+    {
+    case GameResult::WHITE_WIN: pgn += "1-0"; break;
+    case GameResult::BLACK_WIN: pgn += "0-1"; break;
+    case GameResult::DRAW: pgn += "1/2-1/2"; break;
+    default: pgn+="*"; break;
     }
 
     return pgn;
