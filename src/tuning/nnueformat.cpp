@@ -138,13 +138,10 @@ NNUEEncoder::~NNUEEncoder()
 void NNUEEncoder::m_writeHeader()
 {
     // Get the current time as a string
-    constexpr size_t DataTimeLength = 100;
-    char dateTime[DataTimeLength];
-    time_t now = std::time(nullptr);
-    strftime(dateTime, DataTimeLength, "%c", std::localtime(&now));
+    std::string dateTime = getCurrentDateTime();
 
     // Set the full meta data string
-    std::string metadata = std::string(dateTime) + " " + std::string(NNUEDescription);
+    std::string metadata = dateTime + " " + std::string(NNUEDescription);
 
     // Calculate the data lengths
     uint32_t magicSize = std::strlen(NNUEMagic);
