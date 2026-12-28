@@ -766,6 +766,15 @@ std::string FEN::getAlgebraicFromMove(const Move& move, Board& board)
         break;
     }
 
+    // Add a '+' or '#' to indicate check or checkmate
+    Board nextBoard = Board(board);
+    nextBoard.performMove(move);
+    if(nextBoard.isChecked())
+    {
+        nextBoard.getLegalMoves();
+        algebraic += (nextBoard.getNumLegalMoves() > 0) ? '+' : '#';
+    }
+
     return algebraic;
 }
 
