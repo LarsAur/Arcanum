@@ -758,10 +758,10 @@ std::string FEN::getAlgebraicFromMove(const Move& move, Board& board)
     // Add promotion info
     switch (move.promotedPiece())
     {
-    case Piece::ROOK:   algebraic += "R"; break;
-    case Piece::KNIGHT: algebraic += "N"; break;
-    case Piece::BISHOP: algebraic += "B"; break;
-    case Piece::QUEEN:  algebraic += "Q"; break;
+    case Piece::ROOK:   algebraic += "=R"; break;
+    case Piece::KNIGHT: algebraic += "=N"; break;
+    case Piece::BISHOP: algebraic += "=B"; break;
+    case Piece::QUEEN:  algebraic += "=Q"; break;
     default: // No promotion
         break;
     }
