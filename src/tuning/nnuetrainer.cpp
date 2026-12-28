@@ -1,6 +1,5 @@
 #include <tuning/nnuetrainer.hpp>
 #include <tuning/nnueformat.hpp>
-#include <memory.hpp>
 #include <utils.hpp>
 #include <fen.hpp>
 #include <eval.hpp>
@@ -8,6 +7,7 @@
 #include <cmath>
 #include <thread>
 #include <mutex>
+#include <functional>
 
 using namespace Arcanum;
 
