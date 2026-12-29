@@ -245,6 +245,10 @@ void GameRunner::randomizeInitialPosition(uint32_t plies, const Board& board, ev
     searchParams.useNodes = true;
     searchParams.nodes = 1000000;
 
+    // Clear the history for the position evaluation
+    m_searchers[0].clearHistory();
+    m_searchers[0].clear();
+
     while(true)
     {
         m_initialBoard = board;
@@ -275,7 +279,6 @@ void GameRunner::randomizeInitialPosition(uint32_t plies, const Board& board, ev
         // Check that the position has an acceptable evaluation by performing a short search
         if(maxEval != Evaluator::MateScore)
         {
-            m_searchers[0].clear();
             m_searchers[0].search(m_initialBoard, searchParams, &searchResult);
             m_searchers[0].clear();
             if(std::abs(searchResult.eval) > maxEval)
