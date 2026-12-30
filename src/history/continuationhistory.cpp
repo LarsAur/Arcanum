@@ -16,7 +16,7 @@ ContinuationHistory::~ContinuationHistory()
 
 inline uint32_t ContinuationHistory::m_getIndex(Color prevColor, Piece prevPiece, square_t prevTo, Color color, Piece movePiece, square_t moveTo)
 {
-    return prevColor + 2 * (prevPiece + 6 * (prevTo + 64 * (color + 2 * (movePiece + 6 * moveTo))));
+    return moveTo + 64 * (movePiece + 6 * (color + 2 * (prevTo + 64 * (prevPiece + 6 * prevColor))));
 }
 
 void ContinuationHistory::m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int16_t bonus)
