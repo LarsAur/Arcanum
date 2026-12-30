@@ -4,7 +4,7 @@ using namespace Arcanum;
 
 ContinuationHistory::ContinuationHistory()
 {
-    m_scores = new int32_t[TableSize];
+    m_scores = new int16_t[TableSize];
     ASSERT_OR_EXIT(m_scores != nullptr, "Failed to allocate memory for continuation history table")
     clear();
 }
@@ -19,7 +19,7 @@ inline uint32_t ContinuationHistory::m_getIndex(Color prevColor, Piece prevPiece
     return prevColor + 2 * (prevPiece + 6 * (prevTo + 64 * (color + 2 * (movePiece + 6 * moveTo))));
 }
 
-void ContinuationHistory::m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int32_t bonus)
+void ContinuationHistory::m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int16_t bonus)
 {
     // Filter prev null moves as they do not have a moved piece or destination square
     if(prevMove.isNull()) return;
@@ -28,7 +28,7 @@ void ContinuationHistory::m_addBonus(Color prevColor, const Move& prevMove, Colo
     m_scores[index] += bonus - (m_scores[index] * std::abs(bonus) / 16384);
 }
 
-int32_t ContinuationHistory::m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move)
+int16_t ContinuationHistory::m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move)
 {
     // Filter prev null moves as they do not have a moved piece or destination square
     if(prevMove.isNull()) return 0;
@@ -37,14 +37,14 @@ int32_t ContinuationHistory::m_getScore(Color prevColor, const Move& prevMove, C
     return m_scores[index];
 }
 
-int32_t ContinuationHistory::m_getBonus(uint8_t depth)
+int16_t ContinuationHistory::m_getBonus(uint8_t depth)
 {
     return std::min(2000, 16 * depth * depth);
 }
 
 void ContinuationHistory::update(const Move* moveStack, uint8_t plyFromRoot, const Move& move, const Move* quiets, uint8_t numQuiets, Color turn, uint8_t depth)
 {
-    int32_t bonus = m_getBonus(depth);
+    int16_t bonus = m_getBonus(depth);
 
     for(uint8_t i = 0; i < numQuiets; i++)
     {
@@ -98,5 +98,5 @@ int32_t ContinuationHistory::get(const Move* moveStack, uint8_t plyFromRoot, con
 
 void ContinuationHistory::clear()
 {
-    memset(m_scores, 0, TableSize*sizeof(int32_t));
+    memset(m_scores, 0, TableSize*sizeof(int16_t));
 }

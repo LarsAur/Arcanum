@@ -10,11 +10,11 @@ namespace Arcanum
         private:
             static constexpr uint32_t TableSize = 2*6*64*2*6*64;
             // [prevColor][prevPiece][prevTo][color][movePiece][moveTo]
-            int32_t* m_scores;
+            int16_t* m_scores;
             uint32_t m_getIndex(Color prevColor, Piece prevPiece, square_t prevTo, Color color, Piece movePiece, square_t moveTo);
-            void m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int32_t bonus);
-            int32_t m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move);
-            int32_t m_getBonus(uint8_t depth);
+            void m_addBonus(Color prevColor, const Move& prevMove, Color color, const Move& move, int16_t bonus);
+            int16_t m_getScore(Color prevColor, const Move& prevMove, Color color, const Move& move);
+            int16_t m_getBonus(uint8_t depth);
         public:
             ContinuationHistory();
             ~ContinuationHistory();
