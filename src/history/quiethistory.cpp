@@ -4,7 +4,7 @@ using namespace Arcanum;
 
 QuietHistory::QuietHistory()
 {
-    m_historyScore = new int32_t[TableSize];
+    m_historyScore = new int16_t[TableSize];
     ASSERT_OR_EXIT(m_historyScore != nullptr, "Failed to allocate memory for quiet history table")
     clear();
 }
@@ -19,12 +19,12 @@ inline uint32_t QuietHistory::m_getIndex(Color turn, square_t from, square_t to)
     return turn + 2 * (from + 64 * to);
 }
 
-inline int32_t QuietHistory::m_getBonus(uint8_t depth)
+inline int16_t QuietHistory::m_getBonus(uint8_t depth)
 {
     return std::min(2000, 16 * depth * depth);
 }
 
-void QuietHistory::m_addBonus(const Move& move, Color turn, int32_t bonus)
+void QuietHistory::m_addBonus(const Move& move, Color turn, int16_t bonus)
 {
     uint32_t index = m_getIndex(turn, move.from, move.to);
     m_historyScore[index] += bonus - (m_historyScore[index] * std::abs(bonus) / 16384);
@@ -32,7 +32,7 @@ void QuietHistory::m_addBonus(const Move& move, Color turn, int32_t bonus)
 
 void QuietHistory::update(const Move& bestMove, const Move* quiets, uint8_t numQuiets, uint8_t depth, Color turn)
 {
-    int32_t bonus = m_getBonus(depth);
+    int16_t bonus = m_getBonus(depth);
 
     m_addBonus(bestMove, turn, bonus);
 
@@ -50,5 +50,5 @@ int32_t QuietHistory::get(const Move& move, Color turn)
 
 void QuietHistory::clear()
 {
-    memset(m_historyScore, 0, TableSize*sizeof(int32_t));
+    memset(m_historyScore, 0, TableSize*sizeof(int16_t));
 }
