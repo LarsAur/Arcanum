@@ -11,7 +11,7 @@ bitboard_t BitboardLookups::kingMoves[64];
 bitboard_t BitboardLookups::rookOccupancyMask[64];
 bitboard_t BitboardLookups::rookMoves[64][1 << 12];
 bitboard_t BitboardLookups::bishopOccupancyMask[64];
-bitboard_t BitboardLookups::bishopMoves[64][1 << 12];
+bitboard_t BitboardLookups::bishopMoves[64][1 << 9];
 #else
 bitboard_t BitboardLookups::rookFileMoves[8 * (1 << 6)];
 bitboard_t BitboardLookups::rookRankMoves[8 * (1 << 6)];
@@ -268,28 +268,32 @@ void generateBishopLookups()
             int rank = RANK(i);
             int file = FILE(i);
 
+            bitboard_t occupancy = 0LL;
+
             for(int j = 1; j < 7; j++)
             {
                 if(rank + j < 7 && file + j < 7)
                 {
-                    BitboardLookups::bishopOccupancyMask[i] |= SQUARE_BB(file + j, rank + j);
+                    occupancy |= SQUARE_BB(file + j, rank + j);
                 }
 
                 if(rank - j >=1 && file - j >=1)
                 {
-                    BitboardLookups::bishopOccupancyMask[i] |= SQUARE_BB(file - j, rank - j);
+                    occupancy |= SQUARE_BB(file - j, rank - j);
                 }
 
                 if(rank + j < 7 && file - j >= 1)
                 {
-                    BitboardLookups::bishopOccupancyMask[i] |= SQUARE_BB(file - j, rank + j);
+                    occupancy |= SQUARE_BB(file - j, rank + j);
                 }
 
                 if(rank - j >= 1 && file + j < 7)
                 {
-                    BitboardLookups::bishopOccupancyMask[i] |= SQUARE_BB(file + j, rank - j);
+                    occupancy |= SQUARE_BB(file + j, rank - j);
                 }
             }
+
+            BitboardLookups::bishopOccupancyMask[i] = occupancy;
         }
 
         for(int i = 0; i < 64; i++)

@@ -20,7 +20,7 @@ namespace Arcanum
         extern bitboard_t rookOccupancyMask[64];
         extern bitboard_t rookMoves[64][1 << 12]; // Indexed by rook index and 12-bit occupancy mask (6 for file and 6 for rank)
         extern bitboard_t bishopOccupancyMask[64];
-        extern bitboard_t bishopMoves[64][1 << 12]; // Indexed by rook index and 12-bit occupancy mask (6 for file and 6 for rank)
+        extern bitboard_t bishopMoves[64][1 << 9]; // Indexed by bishop index and 9-bit occupancy mask (edges excluded, similar to rooks)
         #else
         extern bitboard_t rookFileMoves[8 * (1 << 6)];
         extern bitboard_t rookRankMoves[8 * (1 << 6)];
