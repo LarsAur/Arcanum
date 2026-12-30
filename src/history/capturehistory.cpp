@@ -4,7 +4,7 @@ using namespace Arcanum;
 
 CaptureHistory::CaptureHistory()
 {
-    m_historyScore = new int32_t[TableSize];
+    m_historyScore = new int16_t[TableSize];
     ASSERT_OR_EXIT(m_historyScore != nullptr, "Failed to allocate memory for capture history table")
     clear();
 }
@@ -19,12 +19,12 @@ inline uint32_t CaptureHistory::m_getIndex(Color turn, square_t to, Piece movedP
     return turn + 2 * (to + 64 * (movedPiece + 6 * capturedPiece));
 }
 
-inline int32_t CaptureHistory::m_getBonus(uint8_t depth)
+inline int16_t CaptureHistory::m_getBonus(uint8_t depth)
 {
     return std::min(2000, 16 * depth * depth);
 }
 
-void CaptureHistory::m_addBonus(const Move& move, Color turn, int32_t bonus)
+void CaptureHistory::m_addBonus(const Move& move, Color turn, int16_t bonus)
 {
     uint32_t index = m_getIndex(turn, move.to, move.movedPiece(), move.capturedPiece());
     m_historyScore[index] += bonus - (m_historyScore[index] * std::abs(bonus) / 16384);
@@ -32,7 +32,7 @@ void CaptureHistory::m_addBonus(const Move& move, Color turn, int32_t bonus)
 
 void CaptureHistory::update(const Move& bestMove, const Move* captures, uint8_t numCaptures, uint8_t depth, Color turn)
 {
-    int32_t bonus = m_getBonus(depth);
+    int16_t bonus = m_getBonus(depth);
 
     m_addBonus(bestMove, turn, bonus);
 
@@ -49,5 +49,5 @@ int32_t CaptureHistory::get(const Move& move, Color turn)
 
 void CaptureHistory::clear()
 {
-    memset(m_historyScore, 0, TableSize*sizeof(int32_t));
+    memset(m_historyScore, 0, TableSize*sizeof(int16_t));
 }
