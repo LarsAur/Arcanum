@@ -16,7 +16,7 @@ CaptureHistory::~CaptureHistory()
 
 inline uint32_t CaptureHistory::m_getIndex(Color turn, square_t to, Piece movedPiece, Piece capturedPiece)
 {
-    return turn + 2 * (to + 64 * (movedPiece + 6 * capturedPiece));
+    return capturedPiece + 6 * (movedPiece + 6 * (to + 64 * turn));
 }
 
 inline int16_t CaptureHistory::m_getBonus(uint8_t depth)
