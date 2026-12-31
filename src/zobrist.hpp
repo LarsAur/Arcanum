@@ -17,7 +17,7 @@ namespace Arcanum
         public:
             static void init();
             static void initializeHashes(Board &board);
-            static void updateHashes(Board &board, Move move, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights);
+            static void updateHashes(Board &board, Move move, Piece capturedPiece, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights);
             static void updateHashesAfterNullMove(Board& board, square_t oldEnPassantSquare);
     };
 }

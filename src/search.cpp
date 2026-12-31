@@ -199,7 +199,6 @@ eval_t Searcher::m_alphaBetaQuiet(Board& board, eval_t alpha, eval_t beta, uint3
     m_searchStacks.staticEvals[plyFromRoot] = staticEval;
     m_searchStacks.moves      [plyFromRoot] = NULL_MOVE;
 
-    board.generateCaptureInfo();
     MoveSelector moveSelector = MoveSelector(moves, numMoves, plyFromRoot, &m_heuristics, &board, ttMove, m_searchStacks.moves);
     TTFlag ttFlag = TTFlag::UPPER_BOUND;
     Move bestMove = NULL_MOVE;
@@ -244,7 +243,7 @@ eval_t Searcher::m_alphaBetaQuiet(Board& board, eval_t alpha, eval_t beta, uint3
         if(alpha >= beta)
         {
             ttFlag = TTFlag::LOWER_BOUND;
-            if(move->isQuiet())
+            if(board.isQuiet(*move))
             {
                 m_heuristics.killerManager.add(*move, plyFromRoot);
             }
@@ -415,7 +414,6 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         return staticEval;
     }
 
-    board.generateCaptureInfo();
     bool isChecked = board.isChecked();
     bool isImproving = (plyFromRoot > 1) && (staticEval > m_searchStacks.staticEvals[plyFromRoot - 2]);
     bool isWorsening = (plyFromRoot > 1) && (staticEval < m_searchStacks.staticEvals[plyFromRoot - 2]);
@@ -531,7 +529,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         }
 
         int32_t historyScore = 0;
-        if(move->isQuiet())
+        if(board.isQuiet(*move))
         {
             historyScore = m_heuristics.quietHistory.get(*move, board.getTurn())
                          + m_heuristics.continuationHistory.get(m_searchStacks.moves, plyFromRoot, *move, board.getTurn());
@@ -544,7 +542,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
             if(!move->isPromotion()
             && !move->isCastle())
             {
-                eval_t margin = m_staticPruneMargins[move->isCapture()][depth];
+                eval_t margin = m_staticPruneMargins[board.isCapture(*move)][depth];
                 if(!board.see(*move, margin))
                 {
                     m_stats.seePrunedMoves++;
@@ -567,7 +565,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
             // Prune quiet positions with low history scores
             // Note that we keep counter moves and killer moves
             // in case they have a low history score
-            if( move->isQuiet()
+            if( board.isQuiet(*move)
             && (historyScore < -3000 * depth)
             && !m_heuristics.killerManager.contains(*move, plyFromRoot)
             && !m_heuristics.counterManager.contains(*move, prevMove, board.getTurn())
@@ -581,7 +579,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
             }
 
             // Futility pruning
-            if(move->isQuiet()
+            if(board.isQuiet(*move)
             && moveNumber >= 1
             && depth <= 10
             && !isChecked
@@ -658,7 +656,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         {
             // Late move reduction (LMR)
             int8_t R = 0;
-            if(depth >= 3 && move->isQuiet() && !isChecked && !Evaluator::isMateScore(bestScore) )
+            if(depth >= 3 && board.isQuiet(*move) && !isChecked && !Evaluator::isMateScore(bestScore) )
             {
                 R =  m_getReduction(depth, moveNumber);
                 R += isWorsening;
@@ -718,7 +716,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         if(alpha >= beta)
         {
             // Update move history and killers for quiet moves
-            if(move->isQuiet())
+            if(board.isQuiet(*move))
             {
                 m_heuristics.killerManager.add(*move, plyFromRoot);
                 m_heuristics.counterManager.setCounter(*move, prevMove, board.getTurn());
@@ -727,16 +725,16 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
             }
 
             // Update capture history if the move was a capture
-            if(move->isCapture())
+            if(board.isCapture(*move))
             {
-                m_heuristics.captureHistory.update(*move, &performedMoves[0], captureMovesPerformed, depth, board.getTurn());
+                m_heuristics.captureHistory.update(board, *move, &performedMoves[0], captureMovesPerformed, depth);
             }
             break;
         }
 
         moveNumber++;
 
-        if(move->isQuiet())
+        if(board.isQuiet(*move))
         {
             // Count and track quiet moves for LMP and History
             // Quiets are added from the back
@@ -745,7 +743,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         }
 
         // Note: Capture and Quiet are not inverse as promotions can be non-capture but is not quiet
-        if(move->isCapture())
+        if(board.isCapture(*move))
         {
             // Count and track capture moves for CaptureHistory
             // Captures are added from the front
@@ -771,7 +769,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
 
         if (!board.isChecked()
         && !Evaluator::isMateScore(bestScore)
-        && !bestMove.isCapture()
+        && (bestMove.isNull() || !board.isCapture(bestMove))
         && ((flag == TTFlag::EXACT) || (flag == (bestScore >= staticEval ? TTFlag::LOWER_BOUND : TTFlag::UPPER_BOUND)))) {
             m_heuristics.correctionHistory.update(board, bestScore, staticEval, depth);
         }
@@ -835,7 +833,6 @@ Move Searcher::search(Board board, SearchParameters parameters, SearchResult* se
     // parts of the internal board state which such as pinners and blocker, which SEE and moveordering relies on.
     Move* moves = board.getLegalMoves();
     uint8_t numMoves = board.getNumLegalMoves();
-    board.generateCaptureInfo();
 
     // If search moves are provided, override the generated moves.
     if(m_parameters.numSearchMoves > 0)

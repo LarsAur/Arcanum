@@ -416,7 +416,6 @@ void UCI::findSearchMoves(std::istringstream& is, SearchParameters& parameters)
     // Generate legal moves for the current position to check if the moves are legal
     Move* moves = board.getLegalMoves();
     uint8_t numMoves = board.getNumLegalMoves();
-    board.generateCaptureInfo();
 
     std::string token;
     while (is >> token)

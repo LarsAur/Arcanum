@@ -4,7 +4,7 @@
 
 namespace Arcanum
 {
-    enum MoveInfoBit
+    enum MoveInfoBit : uint16_t
     {
         MOVE_INFO_NONE      = 0,
         PAWN_MOVE           = 1,
@@ -23,11 +23,6 @@ namespace Arcanum
         PROMOTE_KNIGHT      = 8192,
         PROMOTE_BISHOP      = 16384,
         PROMOTE_QUEEN       = 32768,
-        CAPTURE_PAWN        = 65536,
-        CAPTURE_ROOK        = 131072,
-        CAPTURE_KNIGHT      = 262144,
-        CAPTURE_BISHOP      = 524288,
-        CAPTURE_QUEEN       = 1048576,
     };
 
     enum CastleIndex
@@ -47,12 +42,10 @@ namespace Arcanum
     #define MOVE_INFO_MOVE_MASK     (MoveInfoBit::PAWN_MOVE | MoveInfoBit::ROOK_MOVE | MoveInfoBit::KNIGHT_MOVE | MoveInfoBit::BISHOP_MOVE | MoveInfoBit::QUEEN_MOVE | MoveInfoBit::KING_MOVE)
     #define MOVE_INFO_CASTLE_MASK   (MoveInfoBit::CASTLE_WHITE_QUEEN | MoveInfoBit::CASTLE_WHITE_KING | MoveInfoBit::CASTLE_BLACK_QUEEN | MoveInfoBit::CASTLE_BLACK_KING)
     #define MOVE_INFO_PROMOTE_MASK  (MoveInfoBit::PROMOTE_ROOK | MoveInfoBit::PROMOTE_KNIGHT | MoveInfoBit::PROMOTE_BISHOP | MoveInfoBit::PROMOTE_QUEEN)
-    #define MOVE_INFO_CAPTURE_MASK  (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::CAPTURE_ROOK | MoveInfoBit::CAPTURE_KNIGHT | MoveInfoBit::CAPTURE_BISHOP | MoveInfoBit::CAPTURE_QUEEN)
 
     #define MOVED_PIECE(_moveInfo)    ((_moveInfo) & MOVE_INFO_MOVE_MASK)
     #define CASTLE_SIDE(_moveInfo)    ((_moveInfo) & MOVE_INFO_CASTLE_MASK)
     #define PROMOTED_PIECE(_moveInfo) ((_moveInfo) & MOVE_INFO_PROMOTE_MASK)
-    #define CAPTURED_PIECE(_moveInfo) ((_moveInfo) & MOVE_INFO_CAPTURE_MASK)
 
     enum Square : square_t
     {
@@ -71,10 +64,10 @@ namespace Arcanum
     {
         square_t from;
         square_t to;
-        uint32_t moveInfo;
+        uint16_t moveInfo;
 
         Move() = default;
-        Move(square_t _from, square_t _to, uint32_t _moveInfo = 0)
+        Move(square_t _from, square_t _to, uint16_t _moveInfo = 0)
         {
             from = _from;
             to = _to;
@@ -111,16 +104,6 @@ namespace Arcanum
             return Piece(LS1B(moveInfo & MOVE_INFO_PROMOTE_MASK) - 11);
         }
 
-        inline bool isCapture() const
-        {
-            return moveInfo & MOVE_INFO_CAPTURE_MASK;
-        }
-
-        inline Piece capturedPiece() const
-        {
-            return Piece(LS1B(moveInfo & MOVE_INFO_CAPTURE_MASK) - 16);
-        }
-
         inline Piece movedPiece() const
         {
             return Piece(LS1B(moveInfo & MOVE_INFO_MOVE_MASK));
@@ -134,12 +117,6 @@ namespace Arcanum
         inline CastleIndex castleIndex() const
         {
             return CastleIndex(LS1B(moveInfo & MOVE_INFO_CASTLE_MASK) - 8);
-        }
-
-        // Move is not a capture or promotion
-        inline bool isQuiet() const
-        {
-            return !((moveInfo) & (MOVE_INFO_CAPTURE_MASK | MOVE_INFO_PROMOTE_MASK));
         }
 
         inline bool isEnpassant() const

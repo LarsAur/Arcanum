@@ -39,7 +39,6 @@ Board::Board()
 
     m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
     m_bbOpponentAttacks = 0LL;
 }
@@ -91,7 +90,6 @@ Board::Board(const Board& board)
 
     m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED; // Moves are not copied over
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
     m_kingIdx = board.m_kingIdx;
     m_bbOpponentAttacks = board.m_bbOpponentAttacks;
@@ -272,7 +270,7 @@ inline void Board::m_generatePawnMoves()
         while (enpassantAttackers)
         {
             square_t pawnIdx = popLS1B(&enpassantAttackers);
-            m_attemptAddPseudoLegalEnpassant(Move(pawnIdx, m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE));
+            m_attemptAddPseudoLegalEnpassant(Move(pawnIdx, m_enPassantSquare, MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE));
         }
     }
 
@@ -453,7 +451,6 @@ Move* Board::getLegalMovesFromCheck()
     }
 
     m_moveset = MoveSet::ALL;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_findPinnedPieces();
     m_numLegalMoves = 0;
     Color opponent = Color(m_turn^1);
@@ -536,7 +533,7 @@ Move* Board::getLegalMovesFromCheck()
         capturingPawns &= m_bbTypedPieces[Piece::PAWN][m_turn];
         while(capturingPawns)
         {
-            m_attemptAddPseudoLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
+            m_attemptAddPseudoLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
         }
 
         // -- Rook + Queen captures
@@ -660,7 +657,7 @@ Move* Board::getLegalMovesFromCheck()
         else
         {
             // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-            Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+            Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
             m_attemptAddPseudoLegalEnpassant(move);
         }
     }
@@ -684,7 +681,7 @@ Move* Board::getLegalMovesFromCheck()
         else
         {
             // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-            Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+            Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
             m_attemptAddPseudoLegalEnpassant(move);
         }
     }
@@ -739,7 +736,6 @@ Move* Board::getLegalMoves()
     }
 
     m_moveset = MoveSet::ALL;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_findPinnedPieces();
     m_numLegalMoves = 0;
 
@@ -813,7 +809,6 @@ Move* Board::getLegalCaptureMoves()
     }
 
     m_moveset = MoveSet::CAPTURES;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_findPinnedPieces();
     m_numLegalMoves = 0;
     // Everything below is generating moves when not in check, thus we can filter for capturing moves
@@ -886,7 +881,7 @@ bool Board::hasLegalMove()
         square_t pawnIdx = popLS1B(&pawnAttacksLeftOrigin);
         // It is not required to check if the move is promotion, we only require to know if the piece can be moved
         // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
         if(m_isLegalEnpassant(move)) return true;
     }
 
@@ -896,7 +891,7 @@ bool Board::hasLegalMove()
         square_t pawnIdx = popLS1B(&pawnAttacksRightOrigin);
         // It is not required to check if the move is promotion, we only require to know if the piece can be moved
         // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
         if(m_isLegalEnpassant(move)) return true;
     }
 
@@ -993,7 +988,7 @@ bool Board::hasLegalMoveFromCheck()
         capturingPawns &= m_bbTypedPieces[Piece::PAWN][m_turn];
         while(capturingPawns)
         {
-            bool added = m_isLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
+            bool added = m_isLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
             if(added) return true;
         }
 
@@ -1106,7 +1101,7 @@ bool Board::hasLegalMoveFromCheck()
 
         // Dont care if it is a promotion, only checking if the move can be made
         // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
         if(m_isLegalEnpassant(move)) return true;
     }
 
@@ -1117,7 +1112,7 @@ bool Board::hasLegalMoveFromCheck()
 
         // Dont care if it is a promotion, only checking if the move can be made
         // Note: The captured piece in enpassant cannot uncover a check, except if the king is on the side of both the attacking and captured pawn while there is a rook/queen in the same rank
-        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
+        Move move = Move(pawnIdx, target, (target == m_enPassantSquare) ? (MoveInfoBit::ENPASSANT | MoveInfoBit::PAWN_MOVE) : MoveInfoBit::PAWN_MOVE);
         if(m_isLegalEnpassant(move)) return true;
     }
 
@@ -1168,46 +1163,19 @@ uint8_t Board::getNumLegalMoves() const
     return m_numLegalMoves;
 }
 
-void Board::generateCaptureInfo()
-{
-    // Return early if the capture info is already generated
-    // This can happen if a position is re-searched with a different window
-    if(m_captureInfoGenerated == m_moveset)
-        return;
-
-    m_captureInfoGenerated = m_moveset;
-    for(uint8_t i = 0; i < m_numLegalMoves; i++)
-    {
-        // Set the corresponding capture flag. We do not have to worry about enpassant, as it is already included in the moveInfo
-        Piece targetPiece = m_pieces[m_legalMoves[i].to];
-        if(targetPiece != NO_PIECE)
-        {
-            m_legalMoves[i].moveInfo |= (MoveInfoBit::CAPTURE_PAWN << targetPiece);
-        }
-    }
-}
-
-Move Board::generateMoveWithInfo(square_t from, square_t to, uint32_t promoteInfo) const
+Move Board::generateMoveWithInfo(square_t from, square_t to, uint16_t promoteInfo) const
 {
     Move move = Move(from, to, promoteInfo);
 
     const Piece movedPiece = m_pieces[from];
-    const Piece targetPiece = m_pieces[to];
 
     // Set the moved info bit
     move.moveInfo |= (MoveInfoBit::PAWN_MOVE << movedPiece);
 
-    // Set the capture info bit
-    if(targetPiece != NO_PIECE)
-    {
-        move.moveInfo |= (MoveInfoBit::CAPTURE_PAWN << targetPiece);
-    }
-
     // Set the enpassant info bit
-    // Also set pawn capture as it is not handled by the capture condition above
     if((move.moveInfo & MoveInfoBit::PAWN_MOVE) && (to == m_enPassantSquare))
     {
-        move.moveInfo |= MoveInfoBit::ENPASSANT | MoveInfoBit::CAPTURE_PAWN;
+        move.moveInfo |= MoveInfoBit::ENPASSANT;
     }
 
     // Set the double move info bit
@@ -1293,6 +1261,8 @@ void Board::performMove(const Move move)
     m_enPassantTarget = Square::NONE;
     m_bbEnPassantSquare = 0LL;
     m_bbEnPassantTarget = 0LL;
+
+    Piece capturedPiece = getCapturedPiece(move);
 
     if(move.moveInfo & MoveInfoBit::DOUBLE_MOVE)
     {
@@ -1392,10 +1362,9 @@ void Board::performMove(const Move move)
         m_pieces[move.from] = NO_PIECE;
     }
 
-    Zobrist::updateHashes(*this, move, oldEnPassantSquare, m_enPassantSquare, oldCastleRights, m_castleRights);
+    Zobrist::updateHashes(*this, move, capturedPiece, oldEnPassantSquare, m_enPassantSquare, oldCastleRights, m_castleRights);
 
     m_moveset = MoveSet::NOT_GENERATED;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
     m_turn = opponent;
     m_kingIdx = LS1B(m_bbTypedPieces[Piece::KING][m_turn]);
@@ -1404,7 +1373,7 @@ void Board::performMove(const Move move)
     m_numLegalMoves = 0;
 
     // Update halfmoves / 50 move rule
-    if(move.isCapture() || (move.moveInfo & MoveInfoBit::PAWN_MOVE))
+    if((capturedPiece != Piece::NO_PIECE) || (move.moveInfo & MoveInfoBit::PAWN_MOVE))
     {
         m_rule50 = 0;
     }
@@ -1432,7 +1401,6 @@ void Board::performNullMove()
     m_rule50++;
 
     m_moveset = MoveSet::NOT_GENERATED;
-    m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     // Blockers and pinners are still the same
 }
 
@@ -1471,7 +1439,7 @@ bool Board::isEnPassantPossible()
     while(enpassantAttackers)
     {
         square_t pawnIdx = popLS1B(&enpassantAttackers);
-        Move move = Move(pawnIdx, m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT);
+        Move move = Move(pawnIdx, m_enPassantSquare, MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT);
         if(m_isLegalEnpassant(move))
         {
             return true;
@@ -1707,19 +1675,16 @@ bitboard_t Board::m_getLeastValuablePiece(const bitboard_t mask, const Color col
 // https://www.chessprogramming.org/SEE_-_The_Swap_Algorithm
 bool Board::see(const Move& move, eval_t threshold) const
 {
-    // Piece values used bu SEE.
-    static constexpr uint16_t values[] = {100, 500, 300, 300, 900, 32000};
+    // Piece values used bu SEE. Note: Last element corresponds to NO_PIECE.
+    static constexpr uint16_t values[] = {100, 500, 300, 300, 900, 32000, 0};
 
     // Note: This also works for enpassant
     Piece attacker = move.movedPiece();
 
     int16_t swap = -threshold;
 
-    // Enable SEE for non-capture moves
-    if(move.isCapture())
-    {
-        swap += values[move.capturedPiece()];
-    }
+    // Add value of potential captured piece
+    swap += values[getCapturedPiece(move)];
 
     if(swap < 0)
         return false;
@@ -1901,4 +1866,20 @@ bool Board::isMaterialDraw() const
     }
 
     return false;
+}
+
+// Move is not a capture and not a promotion
+bool Board::isQuiet(Move move) const
+{
+    return (m_pieces[move.to] == Piece::NO_PIECE) && !move.isEnpassant() && !move.isPromotion();
+}
+
+bool Board::isCapture(Move move) const
+{
+    return (m_pieces[move.to] != Piece::NO_PIECE) || move.isEnpassant();
+}
+
+Piece Board::getCapturedPiece(Move move) const
+{
+    return move.isEnpassant() ? Piece::PAWN : m_pieces[move.to];
 }

@@ -26,14 +26,15 @@ inline void MoveSelector::m_scoreMoves()
             continue;
         }
 
-        if(move.isCapture() || move.isPromotion())
+        if(m_board->isCapture(move) || move.isPromotion())
         {
             int32_t score = 0;
 
-            if(move.isCapture())
+            if(m_board->isCapture(move))
             {
-                score += (s_pieceValues[move.capturedPiece()] - s_pieceValues[move.movedPiece()]) * 16;
-                score += m_heuristics->captureHistory.get(move, turn);
+                Piece capturedPiece = m_board->getCapturedPiece(move);
+                score += (s_pieceValues[capturedPiece] - s_pieceValues[move.movedPiece()]) * 16;
+                score += m_heuristics->captureHistory.get(*m_board, move);
             }
 
             if(move.isPromotion())

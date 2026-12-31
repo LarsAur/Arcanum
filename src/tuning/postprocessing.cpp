@@ -99,7 +99,6 @@ static eval_t quiesceBoardHelper(Board& board, eval_t alpha, eval_t beta, uint32
 {
     Move* moves = board.getLegalCaptureMoves();
     uint8_t numMoves = board.getNumLegalMoves();
-    board.generateCaptureInfo();
 
     bool checked = board.isChecked();
 
@@ -376,7 +375,7 @@ void PostProcessing::filter(const FilterParameters& params)
             INFO("Removed static margin: " << removedStaticMargin)
         }
 
-        if(params.filterCaptures && !move.isNull() && move.isCapture())
+        if(params.filterCaptures && !move.isNull() &&  board->isCapture(move))
         {
             removed++;
             removedCaptures++;

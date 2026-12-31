@@ -264,7 +264,6 @@ void GameRunner::randomizeInitialPosition(uint32_t plies, const Board& board, ev
             }
 
             // Select random move and perform it
-            m_initialBoard.generateCaptureInfo();
             std::uniform_int_distribution<uint8_t> dist(0, numMoves - 1);
             Move move = moves[dist(m_generator)];
             m_initialBoard.performMove(move);

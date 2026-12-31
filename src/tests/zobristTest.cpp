@@ -13,7 +13,6 @@ static void playAllMovesAndCheckZobrist(Board& board, uint32_t depth, bool* fail
         return;
     }
 
-    board.generateCaptureInfo();
     for(int i = 0; i < numLegalMoves; i++)
     {
         Board newBoard = Board(board);

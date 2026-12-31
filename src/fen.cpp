@@ -395,7 +395,6 @@ bool FEN::setFEN(Board& board, const std::string& fen, bool strict)
     // Set cache to unknown
     board.m_numLegalMoves = 0;
     board.m_moveset = Board::MoveSet::NOT_GENERATED;
-    board.m_captureInfoGenerated = Board::MoveSet::NOT_GENERATED;
     board.m_blockersGenerated = Board::MoveSet::NOT_GENERATED;
     board.m_kingIdx = LS1B(board.m_bbTypedPieces[Piece::KING][board.m_turn]);
     board.m_bbOpponentAttacks = 0LL;
@@ -644,7 +643,6 @@ Move FEN::getMoveFromAlgebraic(std::string token, Board& board)
     find_move:
     Move* moves = board.getLegalMoves();
     uint8_t numMoves = board.getNumLegalMoves();
-    board.generateCaptureInfo();
 
     for(uint8_t i = 0; i < numMoves; i++)
     {
@@ -696,7 +694,6 @@ std::string FEN::getAlgebraicFromMove(const Move& move, Board& board)
     // Check if the move is ambiguous
     Move* moves = board.getLegalMoves();
     uint8_t numMoves = board.getNumLegalMoves();
-    board.generateCaptureInfo();
 
     bool uniqueFile = true;
     bool uniqueRank = true;
@@ -742,7 +739,7 @@ std::string FEN::getAlgebraicFromMove(const Move& move, Board& board)
     }
 
     // Check if the move is a capture
-    if(move.isCapture())
+    if(board.isCapture(move))
     {
         if(move.movedPiece() == Piece::PAWN && !hasAmbiguity)
         {

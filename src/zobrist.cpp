@@ -93,7 +93,7 @@ void Zobrist::initializeHashes(Board &board)
     board.m_hash     ^= m_castleRights[board.m_castleRights];
 }
 
-void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights)
+void Zobrist::updateHashes(Board &board, Move move, Piece capturedPiece, square_t oldEnPassantSquare, square_t newEnPassantSquare, uint8_t oldCastleRights, uint8_t newCastleRights)
 {
     // XOR in and out the moved piece corresponding to its location
     if(move.isPromotion())
@@ -127,7 +127,7 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
     }
 
     // XOR out the captured piece
-    if(move.isCapture())
+    if(capturedPiece != Piece::NO_PIECE)
     {
         Color opponent = Color(board.m_turn^1);
 
@@ -139,7 +139,7 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
             board.m_pawnHash ^= m_tables[Piece::PAWN][opponent][oldEnPassantTarget];
             board.m_materialHash ^= m_tables[Piece::PAWN][opponent][count];
         }
-        else if(move.moveInfo & MoveInfoBit::CAPTURE_PAWN)
+        else if(capturedPiece == Piece::PAWN)
         {
             uint8_t count = CNTSBITS(board.m_bbTypedPieces[Piece::PAWN][opponent]);
             board.m_hash ^= m_tables[Piece::PAWN][opponent][move.to];
@@ -148,11 +148,10 @@ void Zobrist::updateHashes(Board &board, Move move, square_t oldEnPassantSquare,
         }
         else
         {
-            uint8_t capturedIndex = move.capturedPiece();
-            uint8_t count = CNTSBITS(board.m_bbTypedPieces[capturedIndex][opponent]);
-            board.m_hash ^= m_tables[capturedIndex][opponent][move.to];
-            board.m_materialHash ^= m_tables[capturedIndex][opponent][count];
-            board.m_nonPawnHash[opponent] ^= m_tables[capturedIndex][opponent][move.to];
+            uint8_t count = CNTSBITS(board.m_bbTypedPieces[capturedPiece][opponent]);
+            board.m_hash ^= m_tables[capturedPiece][opponent][move.to];
+            board.m_materialHash ^= m_tables[capturedPiece][opponent][count];
+            board.m_nonPawnHash[opponent] ^= m_tables[capturedPiece][opponent][move.to];
         }
     }
 

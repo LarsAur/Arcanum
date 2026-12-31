@@ -56,7 +56,6 @@ namespace Arcanum
                 ALL,
             };
             MoveSet m_moveset; // Which set moves are generated
-            MoveSet m_captureInfoGenerated;
             MoveSet m_blockersGenerated;
 
             friend class Zobrist;
@@ -88,8 +87,7 @@ namespace Arcanum
             explicit Board(const std::string fen, bool strict = true);
             Board& operator=(const Board& other) = default;
             void performMove(const Move move);
-            void generateCaptureInfo();
-            Move generateMoveWithInfo(square_t from, square_t to, uint32_t promoteInfo) const;
+            Move generateMoveWithInfo(square_t from, square_t to, uint16_t promoteInfo) const;
             void performNullMove();
             hash_t getHash() const;
             hash_t getPawnHash() const;
@@ -125,5 +123,8 @@ namespace Arcanum
             bool isMaterialDraw() const;
             bool hasEasyCapture(Color turn) const;
             bool isEnPassantPossible();
+            bool isQuiet(Move move) const;
+            bool isCapture(Move move) const;
+            Piece getCapturedPiece(Move move) const;
     };
 }

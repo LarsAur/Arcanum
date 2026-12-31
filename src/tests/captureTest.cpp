@@ -18,8 +18,6 @@ static void playAllMovesAndCheckCaptures(Board& board, uint32_t depth, bool* fai
         return;
     }
 
-    board.generateCaptureInfo();
-
     uint8_t numCapturesAndPromotions = 0;
     if(!board.isChecked())
     {
@@ -27,7 +25,7 @@ static void playAllMovesAndCheckCaptures(Board& board, uint32_t depth, bool* fai
         for(int i = 0; i < numLegalMoves; i++)
         {
             const Move& move = legalMoves[i];
-            if((move.isCapture() || move.isPromotion()) && !move.isUnderPromotion())
+            if((board.isCapture(move) || move.isPromotion()) && !move.isUnderPromotion())
             {
                 numCapturesAndPromotions++;
             }

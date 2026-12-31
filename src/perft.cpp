@@ -18,7 +18,6 @@ uint64_t Arcanum::findNumMovesAtDepth(Board& board, uint32_t depth)
     }
 
     uint64_t total = 0LL;
-    board.generateCaptureInfo();
     for(int i = 0; i < numLegalMoves; i++)
     {
         Board newBoard = Board(board);

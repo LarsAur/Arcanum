@@ -61,9 +61,9 @@ void NNUE::findDeltaFeatures(const Board& board, const Move& move, DeltaFeatures
         delta.removed[Color::WHITE][delta.numRemoved]   = getFeatureIndex(targetSquare, opponent, Piece::PAWN, Color::WHITE);
         delta.removed[Color::BLACK][delta.numRemoved++] = getFeatureIndex(targetSquare, opponent, Piece::PAWN, Color::BLACK);
     }
-    else if(move.isCapture())
+    else if(board.isCapture(move))
     {
-        Piece capturedPiece = move.capturedPiece();
+        Piece capturedPiece = board.getPieceAt(move.to);
         delta.removed[Color::WHITE][delta.numRemoved]   = getFeatureIndex(move.to, opponent, capturedPiece, Color::WHITE);
         delta.removed[Color::BLACK][delta.numRemoved++] = getFeatureIndex(move.to, opponent, capturedPiece, Color::BLACK);
     }
