@@ -16,7 +16,7 @@ QuietHistory::~QuietHistory()
 
 inline uint32_t QuietHistory::m_getIndex(Color turn, square_t from, square_t to)
 {
-    return turn + 2 * (from + 64 * to);
+    return to + 64 * (from + 64 * turn);
 }
 
 inline int16_t QuietHistory::m_getBonus(uint8_t depth)
