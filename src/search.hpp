@@ -58,6 +58,8 @@ namespace Arcanum
         uint64_t historyPrunedMoves;
         uint64_t singularExtensions;
         uint64_t doubleExtensions;
+        uint64_t singularReductions;
+        uint64_t doubleReductions;
         uint64_t singularExtensionAttempts;
         uint32_t singularExtensionCuts;
         uint64_t probCuts;
@@ -91,6 +93,8 @@ namespace Arcanum
             historyPrunedMoves(0),
             singularExtensions(0),
             doubleExtensions(0),
+            singularReductions(0),
+            doubleReductions(0),
             singularExtensionAttempts(0),
             singularExtensionCuts(0),
             probCuts(0),
@@ -173,7 +177,7 @@ namespace Arcanum
             uint8_t m_getReduction(uint8_t depth, uint8_t moveNumber) const;
 
             template <bool isPv>
-            eval_t m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth, uint32_t plyFromRoot, bool cutnode, uint8_t totalExtensions, Move skipMove = NULL_MOVE);
+            eval_t m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth, uint32_t plyFromRoot, bool cutnode, int32_t totalExtensions, Move skipMove = NULL_MOVE);
             template <bool isPv>
             eval_t m_alphaBetaQuiet(Board& board, eval_t alpha, eval_t beta, uint32_t plyFromRoot);
         public:

@@ -262,7 +262,7 @@ eval_t Searcher::m_alphaBetaQuiet(Board& board, eval_t alpha, eval_t beta, uint3
 }
 
 template <bool isPv>
-eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth, uint32_t plyFromRoot, bool cutnode, uint8_t totalExtensions, Move skipMove)
+eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth, uint32_t plyFromRoot, bool cutnode, int32_t totalExtensions, Move skipMove)
 {
     if(depth <= 0)
     {
@@ -598,7 +598,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         eval_t score;
 
         // Extend search when only a single move is available
-        uint8_t extension = (numMoves == 1);
+        int32_t extension = (numMoves == 1);
 
         // Singular extension
         if(
@@ -633,11 +633,22 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
                 m_stats.singularExtensionCuts++;
                 return seBeta;
             }
+            else if(seScore >= seBeta && entry->eval > beta)
+            {
+                extension = -2;
+                m_stats.doubleReductions++;
+            }
+            else if(seScore >= seBeta && cutnode)
+            {
+                extension = -1;
+                m_stats.singularReductions++;
+            }
         }
 
         // Limit the number of extensions
         // Note: For depth Maxdepth-2, +2 extension is ok as the newDepth also subtracts 1
-        if((totalExtensions > 32) || (depth >= int32_t(MaxSearchDepth) - 1))
+        if((extension > 0)
+        && ((totalExtensions > 32) || (depth >= int32_t(MaxSearchDepth) - 1)))
         {
             extension = 0;
         }
@@ -646,7 +657,7 @@ eval_t Searcher::m_alphaBeta(Board& board, eval_t alpha, eval_t beta, int depth,
         m_searchStacks.moves[plyFromRoot] = *move;
 
         int32_t newDepth = depth + extension - 1;
-        uint8_t newTotalExtensions = totalExtensions + extension;
+        int32_t newTotalExtensions = totalExtensions + extension;
 
         if(moveNumber == 0)
         {
@@ -1122,6 +1133,8 @@ void Searcher::logStats()
     ss << "\nHistory Pruned Moves:      " << m_stats.historyPrunedMoves;
     ss << "\nSingular Extensions:       " << m_stats.singularExtensions;
     ss << "\nDouble Extensions:         " << m_stats.doubleExtensions;
+    ss << "\nSingular Reductions:       " << m_stats.singularReductions;
+    ss << "\nDouble Reductions:         " << m_stats.doubleReductions;
     ss << "\nSingular Extensions Tests: " << m_stats.singularExtensionAttempts;
     ss << "\nSingular Extensions Cuts:  " << m_stats.singularExtensionCuts;
     ss << "\nProbCuts:                  " << m_stats.probCuts;
